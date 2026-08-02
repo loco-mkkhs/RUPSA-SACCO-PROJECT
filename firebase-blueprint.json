@@ -1,0 +1,186 @@
+{
+  "entities": {
+    "users": {
+      "title": "User Profiles",
+      "description": "Sacco members, staff, and admin user profiles",
+      "properties": {
+        "email": { "type": "string", "description": "User email address" },
+        "full_name": { "type": "string", "description": "Full legal name" },
+        "phone": { "type": "string", "description": "Phone number" },
+        "role": {
+          "type": "string",
+          "enum": ["member", "staff", "admin"],
+          "description": "Account role"
+        },
+        "membership_number": {
+          "type": "string",
+          "description": "Sacco Membership ID e.g. RS-10023"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "banned", "deleted"],
+          "description": "Approval and account status"
+        },
+        "savings_balance": {
+          "type": "number",
+          "description": "Current savings balance in KES/USD"
+        },
+        "share_capital": { "type": "number", "description": "Share capital balance" },
+        "dividends_balance": { "type": "number", "description": "Dividends balance" },
+        "banned_reason": { "type": "string", "description": "Reason for ban if applicable" },
+        "payment_methods": {
+          "type": "array",
+          "description": "Securely stored masked card/bank information"
+        },
+        "created_at": { "type": "string", "description": "Account creation timestamp" },
+        "updated_at": { "type": "string", "description": "Last update timestamp" }
+      },
+      "required": ["email", "full_name", "role", "status"]
+    },
+    "transactions": {
+      "title": "Sacco Transactions",
+      "description": "Financial transaction history",
+      "properties": {
+        "user_id": { "type": "string", "description": "Target member user ID" },
+        "member_name": { "type": "string", "description": "Member name" },
+        "type": {
+          "type": "string",
+          "enum": [
+            "deposit",
+            "withdrawal",
+            "loan_disbursement",
+            "loan_repayment",
+            "share_purchase",
+            "share_transfer",
+            "dividend_payout"
+          ],
+          "description": "Transaction category"
+        },
+        "amount": { "type": "number", "description": "Transaction amount" },
+        "payment_method": {
+          "type": "string",
+          "enum": ["bank_transfer", "card", "shares_transfer", "system"],
+          "description": "Payment channel"
+        },
+        "masked_card": { "type": "string", "description": "Masked card number or bank reference" },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "completed", "failed"],
+          "description": "Transaction state"
+        },
+        "description": { "type": "string", "description": "Detailed description" },
+        "transfer_to_user_id": {
+          "type": "string",
+          "description": "Recipient member ID if share transfer"
+        },
+        "transfer_to_member_name": {
+          "type": "string",
+          "description": "Recipient name if share transfer"
+        },
+        "created_at": { "type": "string", "description": "Transaction timestamp" }
+      },
+      "required": ["user_id", "type", "amount", "status"]
+    },
+    "loans": {
+      "title": "Sacco Loans",
+      "description": "Loan applications and active loans",
+      "properties": {
+        "member_id": { "type": "string", "description": "Borrower member ID" },
+        "member_name": { "type": "string", "description": "Borrower name" },
+        "principal": { "type": "number", "description": "Requested loan principal" },
+        "interest_rate": { "type": "number", "description": "Annual interest percentage" },
+        "duration_months": { "type": "number", "description": "Repayment period in months" },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected", "repaid"],
+          "description": "Loan status"
+        },
+        "reviewed_by": { "type": "string", "description": "Staff ID who reviewed loan" },
+        "reviewed_at": { "type": "string", "description": "Review timestamp" },
+        "created_at": { "type": "string", "description": "Application timestamp" }
+      },
+      "required": ["member_id", "principal", "duration_months", "status"]
+    },
+    "shares_offerings": {
+      "title": "Sacco Share Offerings",
+      "description": "Shares posted by Sacco staff for members to buy",
+      "properties": {
+        "title": { "type": "string", "description": "Share tranche title" },
+        "price_per_share": { "type": "number", "description": "Price per share" },
+        "total_shares": { "type": "number", "description": "Total shares in tranche" },
+        "available_shares": { "type": "number", "description": "Remaining shares" },
+        "status": {
+          "type": "string",
+          "enum": ["active", "closed"],
+          "description": "Offering status"
+        },
+        "created_by_staff_id": { "type": "string", "description": "Staff ID" },
+        "created_at": { "type": "string", "description": "Timestamp" }
+      },
+      "required": ["title", "price_per_share", "total_shares", "available_shares"]
+    },
+    "shares_purchases": {
+      "title": "Share Purchase Applications",
+      "description": "Member applications to buy shares",
+      "properties": {
+        "offering_id": { "type": "string", "description": "Offering ID" },
+        "member_id": { "type": "string", "description": "Buyer member ID" },
+        "member_name": { "type": "string", "description": "Buyer name" },
+        "shares_count": { "type": "number", "description": "Number of shares to buy" },
+        "total_cost": { "type": "number", "description": "Total payment" },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"],
+          "description": "Status"
+        },
+        "created_at": { "type": "string", "description": "Timestamp" }
+      },
+      "required": ["offering_id", "member_id", "shares_count", "total_cost", "status"]
+    },
+    "sacco_assets": {
+      "title": "Sacco Investments and Assets",
+      "description": "Assets owned by Rupsa Sacco",
+      "properties": {
+        "asset_name": { "type": "string", "description": "Name of asset e.g. Rupsa Plaza" },
+        "category": {
+          "type": "string",
+          "enum": ["land", "building", "vehicle", "equipment", "investment"],
+          "description": "Asset category"
+        },
+        "value": { "type": "number", "description": "Valuation in KES" },
+        "purchase_date": { "type": "string", "description": "Purchase date string" },
+        "description": { "type": "string", "description": "Asset details" },
+        "added_by_staff_id": { "type": "string", "description": "Staff ID who registered asset" },
+        "created_at": { "type": "string", "description": "Creation timestamp" }
+      },
+      "required": ["asset_name", "category", "value"]
+    },
+    "audit_logs": {
+      "title": "Security and Audit Logs",
+      "description": "Audit trails and intrusion detection alerts",
+      "properties": {
+        "event_type": {
+          "type": "string",
+          "description": "Event label e.g. failed_login, intrusion_alert, user_banned"
+        },
+        "user_id": { "type": "string", "description": "Associated user ID" },
+        "user_email": { "type": "string", "description": "Associated user email" },
+        "details": { "type": "string", "description": "Log details" },
+        "ip_address": { "type": "string", "description": "IP or client info" },
+        "created_at": { "type": "string", "description": "Timestamp" }
+      },
+      "required": ["event_type", "details"]
+    },
+    "knowledge_base": {
+      "title": "Sacco Policy Knowledge Base",
+      "description": "RAG document chunks for Ask Rupsa AI Assistant",
+      "properties": {
+        "doc_id": { "type": "string", "description": "Document identifier e.g. 01-overview" },
+        "title": { "type": "string", "description": "Section title" },
+        "content": { "type": "string", "description": "Policy text chunk" },
+        "keywords": { "type": "array", "description": "Search tags" }
+      },
+      "required": ["title", "content"]
+    }
+  }
+}

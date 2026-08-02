@@ -1,0 +1,86 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && getUserData().role == 'admin';
+    }
+
+    function isStaff() {
+      return isAuthenticated() && (getUserData().role == 'staff' || getUserData().role == 'admin');
+    }
+
+    // Users collection
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update, delete: if isAuthenticated() && (isOwner(userId) || isStaff());
+    }
+
+    // Transactions collection
+    match /transactions/{transactionId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update, delete: if isStaff();
+    }
+
+    // Loans collection
+    match /loans/{loanId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update, delete: if isStaff() || (isAuthenticated() && resource.data.member_id == request.auth.uid);
+    }
+
+    // Loan repayments collection
+    match /loan_repayments/{repaymentId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update, delete: if isStaff();
+    }
+
+    // Share offerings collection
+    match /shares_offerings/{offeringId} {
+      allow read: if isAuthenticated();
+      allow write: if isStaff();
+    }
+
+    // Share purchases collection
+    match /shares_purchases/{purchaseId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update, delete: if isStaff();
+    }
+
+    // Sacco assets collection
+    match /sacco_assets/{assetId} {
+      allow read: if isAuthenticated();
+      allow write: if isStaff();
+    }
+
+    // Audit logs collection
+    match /audit_logs/{logId} {
+      allow read: if isStaff();
+      allow create: if isAuthenticated();
+      allow update, delete: if isAdmin();
+    }
+
+    // Knowledge base collection
+    match /knowledge_base/{docId} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+  }
+}
